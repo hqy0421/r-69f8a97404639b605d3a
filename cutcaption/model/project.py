@@ -28,6 +28,7 @@ class Cue:
     text: str
     lane: str = "bottom"
     parent: str | None = None
+    source_cue: str | None = None
 
 
 @dataclass(frozen=True)
@@ -79,6 +80,7 @@ class Project:
             ids = {label(record.id, description + " id") for record in records}
             if len(records) != len(ids):
                 raise ValueError(f"duplicate {description} id")
+        cue_ids = {cue.id for cue in self.cues}
         for cue in self.cues:
             self.timeline.tick(cue.start)
             self.timeline.tick(cue.end)
@@ -86,6 +88,8 @@ class Project:
                 raise ValueError(f"{cue.id}: invalid range, language or speaker")
             if cue.lane not in {"top", "bottom"}:
                 raise ValueError(f"{cue.id}: lane must be top or bottom")
+            if cue.source_cue is not None and cue.source_cue not in cue_ids:
+                raise ValueError(f"{cue.id}: source caption {cue.source_cue} is missing")
             label(cue.text, "caption text")
         for marker in self.markers:
             if self.timeline.tick(marker.frame) == self.timeline.boundaries[-1]:

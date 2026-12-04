@@ -66,6 +66,34 @@ changed. Import SubRip subtitles previews UTF-8 SRT entries against the open cut
 to a language track. Use a signed millisecond offset when the imported file starts at a different time.
 Skipped duplicate or out-of-cut entries remain visible in the preview.
 
+## Translation review approvals
+
+Open **Translation review approvals…** from the Review menu and choose a local approvals file
+(`*.approvals.json`, stored beside the project, never inside it). The first language track is the
+source track; every other track is treated as a translation. Each translation is paired with its
+source caption through an explicit `source_cue` link on the cue, or automatically with the
+same-speaker source caption whose frame range overlaps most.
+
+Confirming a translation records the proofreader, the cut version and an exact fingerprint plus the
+source sentence text visible at that moment. The review queue then shows each caption as Approved,
+Source changed, Translation changed, Source missing, Caption missing, No source link or Unreviewed.
+Editing one source caption returns only the translation linked to that caption to the queue; other
+captions in the same shot keep their approval. The detail pane keeps the sentence seen at the last
+confirmation next to the current sentence, and the locate buttons select and seek the workbench to
+the current source or translation caption.
+
+The review window snapshots the project when it opens. If captions change while that window stays
+open, its table still reflects the live project but any confirmation is refused until the window is
+reloaded, so a stale window can never mark a translation approved against a source it never saw.
+Approvals persist in their own file across save/reopen cycles; reopening a project re-derives the
+current review state and still shows the source sentence each confirmation was made against.
+
+When a cut decision moves or splits captions, `carry_approvals` moves the records onto the surviving
+cue ids (split fragments inherit through their `parent`) while keeping the fingerprints pinned to
+the confirmed text. Retimed or split fragments therefore return to the review queue, a caption that
+survives unchanged stays approved, and an approval whose caption was cut is retained as a missing
+row instead of being deleted.
+
 The same underlying checks can be run without opening the desktop.
 
 ```text

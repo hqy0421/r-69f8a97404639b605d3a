@@ -15,6 +15,7 @@ from ..timing.timeline import milliseconds, timecode
 
 from .timeline_reports import CaptionSearch, TimelineRegister
 from .quality_reports import CheckRegister, DialogueRegister, LanguageAlignment
+from .approvals_window import workspace_approvals
 from .catalog_window import ProjectCatalog
 from .comparison_window import choose_comparison
 from .marker_window import TimelineMarkers
@@ -59,6 +60,7 @@ class Workbench:
             ("Preview conform impact…", choose_cut),
             ("Inspect subtitle delivery…", choose_delivery),
             ("Caption review notes…", workspace_notes),
+            ("Translation review approvals…", workspace_approvals),
             ("Project settings…", ProjectCatalog),
             ("Import SubRip subtitles…", choose_subrip),
         )
@@ -313,6 +315,21 @@ class Workbench:
         self.text_field.delete("1.0", "end")
         self.text_field.insert("1.0", cue.text)
         self.seek(cue.start)
+
+    def focus_cue(self, cue_id):
+        """Select a caption from another window and seek to its current position."""
+        cue = next((row for row in self.project.cues if row.id == cue_id), None)
+        if cue is None:
+            self.status.set(f"Caption {cue_id} no longer exists")
+            return False
+        if self.language.get() != cue.language:
+            self.language.set(cue.language)
+            self.refresh_track()
+        self.pause()
+        self.rows.selection_set(cue.id)
+        self.rows.see(cue.id)
+        self.choose_cue()
+        return True
 
     def apply_cue(self):
         try:
